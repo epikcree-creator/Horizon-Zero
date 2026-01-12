@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizon Travel</title>
+    <style>
+        /* CSS - Designen */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #001f3f;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        header {
+            padding: 20px 0;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 350px;
+            margin: 0 auto;
+            background: #002b5c;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #004080;
+            background: #fff;
+            color: #333;
+            font-size: 16px;
+        }
+        button {
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            background-color: #FFD700;
+            color: #001f3f;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #loading {
+            margin-top: 20px;
+            font-style: italic;
+            color: #FFD700;
+        }
+        .flight-card {
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: left;
+            border-left: 5px solid #FFD700;
+        }
+        .book-btn {
+            display: inline-block;
+            margin-top: 10px;
+            color: #001f3f;
+            font-weight: bold;
+            text-decoration: none;
+            background: #FFD700;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Horizon Travel ✈️</h1>
+        <p>Hitta din nästa resa billigt</p>
+    </header>
+
+    <div class="container">
+        <input type="text" id="fromInput" placeholder="Från (t.ex. STO)">
+        <input type="text" id="toInput" placeholder="Till (t.ex. LON)">
+        <button onclick="megaSearch()">SÖK RESOR</button>
+    </div>
+
+    <div id="loading" style="display:none;">Letar efter de billigaste flygen...</div>
+    <div id="results" style="max-width: 400px; margin: 20px auto;"></div>
+
+    <script>
+        // JavaScript - Logiken
+        const API_KEY = '548e0d16a9msh274f9e2e05c81c4p1dd5e7jsn72d69c6c067e';
+
+        async function megaSearch() {
+            const from = document.getElementById('fromInput').value;
+            const to = document.getElementById('toInput').value;
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+
+            if (!to || !from) {
+                alert("Fyll i både varifrån och vart du vill åka!");
+                return;
+            }
+
+            loading.style.display = 'block';
+            results.innerHTML = "";
+
+            const url = `https://kiwi-com-cheap-flights.p.rapidapi.com/round-trip?source=${from}&destination=${to}&currency=sek&locale=sv&adults=1`;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'x-rapidapi-key': API_KEY,
+                        'x-rapidapi-host': 'kiwi-com-cheap-flights.p.rapidapi.com'
+                    }
+                });
+
+                const data = await res.json();
+
+                if (data && data.data && data.data.length > 0) {
+                    let html = "";
+                    data.data.slice(0, 5).forEach(flight => {
+                        html += `
+                            <div class="flight-card">
+                                <strong>Pris: ${flight.price} SEK</strong><br>
+                                <small>Flygbolag: ${flight.airlines.join(', ')}</small><br>
+                                <a href="${flight.deep_link}" target="_blank" class="book-btn">BOKA HÄR</a>
+                            </div>`;
+                    });
+                    results.innerHTML = html;
+                } else {
+                    results.innerHTML = "<p>Inga resor hittades. Tips: Använd flygplatskoder som STO eller LON.</p>";
+                }
+            } catch (e) {
+                alert("Kunde inte hämta resor. Kontrollera din anslutning.");
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
